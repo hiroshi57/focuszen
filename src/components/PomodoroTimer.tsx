@@ -110,15 +110,16 @@ export default function PomodoroTimer({ tasks, settings, onSessionComplete, onTa
   return (
     <div className="flex flex-col items-center gap-6">
       {/* モード切替 */}
-      <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+      <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-xl p-1 shadow-inner">
         {(['focus', 'short_break', 'long_break'] as TimerMode[]).map(m => (
           <button
             key={m}
             onClick={() => switchMode(m)}
-            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
               mode === m
-                ? 'bg-white dark:bg-gray-700 shadow text-gray-900 dark:text-white'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700'
+                ? 'bg-white dark:bg-gray-700 shadow-md text-gray-900 dark:text-white scale-[1.03]'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-white/50 dark:hover:bg-gray-700/50'
             }`}
           >
             {MODE_LABELS[m]}
@@ -127,8 +128,11 @@ export default function PomodoroTimer({ tasks, settings, onSessionComplete, onTa
       </div>
 
       {/* タイマーサークル */}
-      <div className="relative w-72 h-72">
-        <svg className="w-full h-full -rotate-90" viewBox="0 0 280 280">
+      <div className="relative w-72 h-72 max-w-full">
+        {running && (
+          <div className={`absolute inset-4 rounded-full bg-gradient-to-br ${MODE_COLORS[mode]} opacity-10 blur-2xl animate-pulse`} />
+        )}
+        <svg className="w-full h-full -rotate-90 drop-shadow-sm" viewBox="0 0 280 280">
           <circle cx="140" cy="140" r="120" fill="none" stroke="currentColor"
             className="text-gray-200 dark:text-gray-700" strokeWidth="12" />
           <circle cx="140" cy="140" r="120" fill="none"
@@ -145,10 +149,13 @@ export default function PomodoroTimer({ tasks, settings, onSessionComplete, onTa
           </defs>
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-6xl font-bold bg-gradient-to-r ${MODE_COLORS[mode]} bg-clip-text text-transparent`}>
+          <span className={`text-6xl font-bold bg-gradient-to-r ${MODE_COLORS[mode]} bg-clip-text text-transparent tabular-nums ${running ? 'animate-pulse' : ''}`}>
             {mm}:{ss}
           </span>
-          <span className="text-sm text-gray-500 dark:text-gray-400 mt-1">{MODE_LABELS[mode]}</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium flex items-center gap-1.5">
+            {running && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />}
+            {MODE_LABELS[mode]}{running ? '中…' : ''}
+          </span>
           <span className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
             🍅 {completedFocus} セッション完了
           </span>
@@ -156,30 +163,42 @@ export default function PomodoroTimer({ tasks, settings, onSessionComplete, onTa
       </div>
 
       {/* コントロール */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         <button onClick={handleReset}
-          className="p-3 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+          aria-label="リセット"
+          title="リセット"
+          className="p-3.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800
+                     active:scale-90 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
           <RotateCcw className="w-5 h-5" />
         </button>
         <button onClick={handleStart}
-          className={`w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg transition-all bg-gradient-to-br ${MODE_COLORS[mode]} hover:scale-105 active:scale-95`}>
-          {running ? <Pause className="w-7 h-7" /> : <Play className="w-7 h-7 ml-1" />}
+          aria-label={running ? 'タイマーを一時停止' : 'タイマーを開始'}
+          className={`relative w-20 h-20 rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-200
+                     bg-gradient-to-br ${MODE_COLORS[mode]} hover:scale-105 hover:shadow-2xl active:scale-95
+                     ring-4 ring-white/40 dark:ring-white/10
+                     focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 dark:focus-visible:ring-indigo-500
+                     ${running ? 'animate-pulse' : ''}`}>
+          {running ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-1" />}
         </button>
         <button onClick={handleSkip}
-          className="p-3 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+          aria-label="次のセッションへスキップ"
+          title="スキップ"
+          className="p-3.5 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800
+                     active:scale-90 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
           <SkipForward className="w-5 h-5" />
         </button>
       </div>
 
       {/* タスク選択 */}
       <div className="w-full max-w-sm">
-        <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">今取り組むタスク</label>
+        <label className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 block">今取り組むタスク</label>
         <select
           value={selectedTaskId ?? ''}
           onChange={e => setSelectedTaskId(e.target.value || null)}
-          className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-700
-                     bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm
-                     focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700
+                     bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm shadow-sm
+                     hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors
+                     focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
         >
           <option value="">タスクを選択（任意）</option>
           {activeTasks.map(t => (

@@ -73,7 +73,11 @@ export default function App() {
             </div>
             <button
               onClick={() => setDarkMode(d => !d)}
-              className="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label={darkMode ? 'ライトモードに切り替え' : 'ダークモードに切り替え'}
+              className="p-2.5 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800
+                         hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-95 transition-all
+                         focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2
+                         dark:focus-visible:ring-offset-gray-900"
             >
               {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </button>
@@ -81,7 +85,7 @@ export default function App() {
         </header>
 
         {/* コンテンツ */}
-        <main className="max-w-lg mx-auto px-4 py-6">
+        <main className="max-w-lg mx-auto px-4 py-6 sm:py-8">
           {tab === 'timer' && (
             <PomodoroTimer
               tasks={state.tasks}
@@ -104,22 +108,28 @@ export default function App() {
         </main>
 
         {/* ボトムナビ */}
-        <nav className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-100 dark:border-gray-800">
-          <div className="max-w-lg mx-auto flex">
+        <nav className="fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+          <div className="max-w-lg mx-auto flex px-2 py-1.5">
             {(['timer', 'tasks', 'analytics'] as Tab[]).map(t => {
               const Icon = TAB_ICONS[t];
+              const isActive = tab === t;
               return (
                 <button
                   key={t}
                   onClick={() => setTab(t)}
-                  className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs transition-colors ${
-                    tab === t
-                      ? 'text-indigo-600 dark:text-indigo-400'
-                      : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative flex-1 flex flex-col items-center gap-1 py-2.5 min-h-[56px] rounded-xl text-xs font-medium
+                             transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+                    isActive
+                      ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10'
+                      : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/60'
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110' : ''}`} strokeWidth={isActive ? 2.5 : 2} />
                   {TAB_LABELS[t]}
+                  {isActive && (
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600" />
+                  )}
                 </button>
               );
             })}
